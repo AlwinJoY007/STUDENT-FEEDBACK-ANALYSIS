@@ -32,4 +32,4 @@ Our feedback analysis model enables the concerned authorities to understand the 
    - **User Submission Form:** Open your browser and navigate to `http://127.0.0.1:5000/`.
    - **Admin Dashboard:** Navigate to `http://127.0.0.1:5000/admin`.
 
-#images/3.png)
+
