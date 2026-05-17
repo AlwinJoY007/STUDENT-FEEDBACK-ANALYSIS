@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Sentiment Analysis</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f4f5;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --border-color: #000000;
+            --text-color: #1a1a1a;
+            --positive: #a7f3d0;
+            --neutral: #fde68a;
+            --negative: #fecaca;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .btn {
+            background: #fff;
+            border: 3px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text-color);
+            box-shadow: 4px 4px 0 var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--border-color);
+        }
+
+        /* Glassmorphism + Neobrutalism Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 6px 6px 0 var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        /* Top Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 4px 4px 0 var(--border-color);
+        }
+
+        .stat-card.total { background: #e0e7ff; }
+        .stat-card.pos { background: var(--positive); }
+        .stat-card.neu { background: var(--neutral); }
+        .stat-card.neg { background: var(--negative); }
+
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        /* Charts Layout */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        /* Reviews Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 3px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid var(--border-color);
+            border-right: 2px solid var(--border-color);
+        }
+
+        th {
+            background: var(--border-color);
+            color: #fff;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid var(--border-color);
+        }
+
+        .badge.positive { background: var(--positive); }
+        .badge.neutral { background: var(--neutral); }
+        .badge.negative { background: var(--negative); }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Admin Dashboard</h1>
+            <a href="/" class="btn">Back to Form</a>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-label">Total Reviews</div>
+                <div class="stat-value">{{ stats.total }}</div>
+            </div>
+            <div class="stat-card pos">
+                <div class="stat-label">Positive</div>
+                <div class="stat-value">{{ stats.positive }}</div>
+            </div>
+            <div class="stat-card neu">
+                <div class="stat-label">Neutral</div>
+                <div class="stat-value">{{ stats.neutral }}</div>
+            </div>
+            <div class="stat-card neg">
+                <div class="stat-label">Negative</div>
+                <div class="stat-value">{{ stats.negative }}</div>
+            </div>
+        </div>
+
+        <div class="charts-container">
+            <div class="card">
+                <h2>Sentiment Distribution</h2>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Department Breakdown</h2>
+                <div class="chart-wrapper" style="height: 300px;">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent Submissions</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Dept & Sem</th>
+                            <th>Feedback</th>
+                            <th>Sentiment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for review in reviews %}
+                        <tr>
+                            <td>{{ review.timestamp }}</td>
+                            <td><strong>{{ review.student_name }}</strong></td>
+                            <td>{{ review.department }}<br><small>Sem {{ review.semester }}</small></td>
+                            <td>{{ review.feedback_text }}</td>
+                            <td>
+                                <span class="badge {{ review.sentiment }}">{{ review.sentiment }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem;">No feedback submitted yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data injected from Flask
+        const data = {
+            labels: ['Positive', 'Neutral', 'Negative'],
+            datasets: [{
+                label: 'Number of Reviews',
+                data: [{{ stats.positive }}, {{ stats.neutral }}, {{ stats.negative }}],
+                backgroundColor: [
+                    '#34d399', // darker positive
+                    '#fbbf24', // darker neutral
+                    '#f87171'  // darker negative
+                ],
+                borderColor: '#000000',
+                borderWidth: 3,
+                borderRadius: 4
+            }]
+        };
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { family: "'Inter', sans-serif", weight: 'bold' },
+                        color: '#000'
+                    }
+                }
+            }
+        };
+
+        // Initialize Bar Chart
+        const barCtx = document.getElementById('barChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: data,
+            options: {
+                ...commonOptions,
+                plugins: { ...commonOptions.plugins, legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { weight: 'bold' }, color: '#000' },
+                        grid: { color: 'rgba(0,0,0,0.1)' }
+                    },
+                    x: {
+                        ticks: { font: { weight: 'bold' }, color: '#000' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Initialize Pie Chart
+        const pieData = {
+            labels: ['CSE', 'Mechanical', 'ECE'],
+            datasets: [{
+                label: 'Reviews by Department',
+                data: [{{ stats.dept_cse }}, {{ stats.dept_mech }}, {{ stats.dept_ece }}],
+                backgroundColor: [
+                    '#60a5fa', // blue for CSE
+                    '#4ade80', // green for Mech
+                    '#f472b6'  // pink for ECE
+                ],
+                borderColor: '#000000',
+                borderWidth: 3,
+                borderRadius: 4
+            }]
+        };
+
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: pieData,
+            options: {
+                ...commonOptions,
+                cutout: '60%',
+                elements: {
+                    arc: {
+                        borderWidth: 3,
+                        borderColor: '#000'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

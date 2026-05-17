@@ -1,90 +1,259 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <title>Student Feedback Analyzer</title>
-    <link rel="stylesheet" href="../static/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form - Sentiment Analysis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg-color: #f4f4f5;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --border-color: #000000;
+            --text-color: #1a1a1a;
+            --positive: #a7f3d0;
+            --neutral: #fde68a;
+            --negative: #fecaca;
+            --primary: #c4b5fd;
+        }
 
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .btn {
+            background: #fff;
+            border: 3px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text-color);
+            box-shadow: 4px 4px 0 var(--border-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: inline-block;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        /* Glassmorphism + Neobrutalism Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 6px 6px 0 var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 3px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            background: #fff;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 4px 4px 0 var(--primary);
+            transform: translate(-2px, -2px);
+        }
+
+        .row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .error-msg {
+            background: var(--negative);
+            border: 3px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Result Section */
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+            border-top: 3px solid var(--border-color);
+            padding-top: 2rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 3px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 4px 4px 0 var(--border-color);
+        }
+
+        .stat-card.pos { background: var(--positive); }
+        .stat-card.neu { background: var(--neutral); }
+        .stat-card.neg { background: var(--negative); }
+
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+    </style>
 </head>
-
 <body>
 
     <div class="container">
-        <div class="item1">
-            <h1>
-                Student Feedback Analyzer Tool
-            </h1>
-            <h3>
-                Upload feedback form for Sentiment Analysis....
-            </h3>
+        <header>
+            <h1>Feedback Form</h1>
+            <a href="/admin" class="btn">Admin Panel</a>
+        </header>
+
+        {% if error %}
+        <div class="error-msg">
+            {{ error }}
         </div>
-        <span>
-            <a href="../static/form.pdf" target="_blank"> View a sample Feedback Form </a><br>
+        {% endif %}
 
-
-            <a href="https://docs.google.com/forms/d/1iC2Kc45yUEv73f4NWqc22ZGzkFtVKnsXYBm8sgAE4vY/template/preview" target="_blank"> Click here to make a copy of this Google Form </a>
-        </span>
-
-        <div class="form_area">
-            <form action="/" method="post" enctype="multipart/form-data">
-                <div id="field_inside">
-                    <input type="file" name="file_name" id="file" accept=".csv">
-                    <div id="custom-msg">No file Chosen, yet.</div>
-                    <button type="button" id="upload-button">Choose File</button>
-
-                </div>
-                <div id="drop">
-                    <div>
-                        <label for="cars">Choose a Category:</label>
-
-                        <select name="Cate" id="catego">
-                        <option value="0" >Select the category</option>
-                        <option value="1">Teacher Feedback</option>
-                        <option value="2">Course Content</option>
-                        <option value="3">Examination Pattern</option>
-                        <option value="4">Laboratory</option>
-                        <option value="5">Library Facilities</option>
-                        <option value="6">Extra Co-Curricular Activities</option>
-
-                    </select>
+        <div class="card">
+            <form action="/" method="POST">
+                <div class="row">
+                    <div class="col form-group">
+                        <label>Student Name</label>
+                        <input type="text" name="student_name" class="form-control" placeholder="Enter name" required>
                     </div>
-
-
-                </div>
-                <div id="text_down">
-                    <p style="margin:auto;font-size:15px;">Only if you want Analysis for one Category</p>
-
                 </div>
 
-                <div id="but">
-                    <button id="but1" type="submit" class="btn btn-primary"> Submit </button>
+                <div class="row">
+                    <div class="col form-group">
+                        <label>Semester</label>
+                        <select name="semester" class="form-control">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                    <div class="col form-group">
+                        <label>Department</label>
+                        <select name="department" class="form-control">
+                            <option value="CSE">CSE</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="ECE">ECE</option>
+                        </select>
+                    </div>
                 </div>
+
+                <div class="form-group">
+                    <label>Student Comments</label>
+                    <textarea name="feedback_text" class="form-control" placeholder="Paste student feedback here..." rows="6" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Analyze Sentiment</button>
             </form>
+
+            {% if result %}
+            <div class="result-grid">
+                <div class="stat-card pos">
+                    <div class="stat-label">Positive</div>
+                    <div class="stat-value">{{ result.pos }}</div>
+                </div>
+                <div class="stat-card neu">
+                    <div class="stat-label">Neutral</div>
+                    <div class="stat-value">{{ result.neu }}</div>
+                </div>
+                <div class="stat-card neg">
+                    <div class="stat-label">Negative</div>
+                    <div class="stat-value">{{ result.neg }}</div>
+                </div>
+            </div>
+            {% endif %}
         </div>
-
-
-
     </div>
-    <script>
-        const fileBtn = document.getElementById("file");
-        const customBtn = document.getElementById("upload-button");
-        const customTxt = document.getElementById("custom-msg");
-        customBtn.addEventListener("click", function() {
-            fileBtn.click();
-
-        });
-        file.addEventListener("change", function() {
-            if (fileBtn.value) {
-                customTxt.innerHTML = fileBtn.value.match(
-                    /[\/\\]([\w\d\s\.\~\(\)]+)$/)[1];
-            } else {
-                customTxt.innerHTML = "NO file Chosen, Yet.";
-
-            }
-        });
-    </script>
 
 </body>
-
 </html>

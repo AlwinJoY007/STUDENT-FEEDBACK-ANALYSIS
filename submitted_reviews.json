@@ -1,0 +1,66 @@
+[
+    {
+        "student_name": "Test User",
+        "semester": "3",
+        "department": "CS",
+        "feedback_text": "This teacher is excellent and the classes are very good.",
+        "sentiment": "positive",
+        "timestamp": "2026-05-17 17:40"
+    },
+    {
+        "student_name": "Angry Student",
+        "semester": "2",
+        "department": "IT",
+        "feedback_text": "This is terrible. Do not recommend. Awful teaching.",
+        "sentiment": "positive",
+        "timestamp": "2026-05-17 17:40"
+    },
+    {
+        "student_name": "Meh Student",
+        "semester": "1",
+        "department": "ECE",
+        "feedback_text": "It is okay, nothing special. The class is average.",
+        "sentiment": "neutral",
+        "timestamp": "2026-05-17 17:40"
+    },
+    {
+        "student_name": "alwin",
+        "semester": "6",
+        "department": "CSE",
+        "feedback_text": "goood",
+        "sentiment": "positive",
+        "timestamp": "2026-05-17 17:49"
+    },
+    {
+        "student_name": "joseph",
+        "semester": "6",
+        "department": "Mechanical",
+        "feedback_text": "waste college no use ",
+        "sentiment": "positive",
+        "timestamp": "2026-05-17 17:54"
+    },
+    {
+        "student_name": "jose",
+        "semester": "1",
+        "department": "CSE",
+        "feedback_text": "very bad college i hate it",
+        "sentiment": "negative",
+        "timestamp": "2026-05-17 18:02"
+    },
+    {
+        "student_name": "John Doe",
+        "semester": "5",
+        "department": "CSE",
+        "feedback_text": "The teacher explained all concepts very clearly with interactive slides. Excellent class!",
+        "sentiment": "positive",
+        "timestamp": "2026-05-18 01:20"
+    },
+    {
+        "student_name": "JACK",
+        "semester": "1",
+        "department": "Mechanical",
+        "feedback_text": "VERY SUPPORTIVE AND FRIENDLY TEACHERS.",
+        "sentiment": "positive",
+        "timestamp": "2026-05-18 01:21"
+    }
+]
